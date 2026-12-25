@@ -49,6 +49,8 @@
 
 ### Fixed
 
+- Check files out with LF line endings on every system. With CRLF, as Git writes
+  by default on Windows, MDX changed the README and the tests failed.
 - An update to a deep graph can no longer stop at `Stack_overflow` part of the
   way, which left old values in the cells that it had not reached. This was in
   the blog code. Invalidation now keeps a list of cells still to visit, in the

@@ -1,0 +1,3 @@
+# Check files out with LF everywhere. Given CRLF, which Git on Windows writes by
+# default, MDX adds a line to README.md and dune runtest fails.
+* text=auto eol=lf
