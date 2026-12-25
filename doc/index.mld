@@ -1,0 +1,78 @@
+{0 Spreadsheet}
+
+A small, typed dataflow engine based on Neel Krishnaswami's
+{{:https://semantic-domain.blogspot.com/2015/07/how-to-implement-spreadsheet.html}How
+ to implement a spreadsheet}. The library uses only the OCaml standard library.
+
+{1 Quick start}
+
+{@ocaml[
+open Spreadsheet.Cell
+
+let input = run (cell (return 21))
+let doubled = run (cell (let+ n = get input in n * 2))
+
+let () =
+  assert (run (get doubled) = 42);
+  set input (return 10);
+  assert (run (get doubled) = 20)
+]}
+
+Both this example and the README examples are checked by [dune runtest].
+
+{1 The model}
+
+A cell holds a formula, a cached value, the cells it reads, and its observers.
+An expression returns a value together with the cells it read. Monadic bind
+merges those read sets; [let*] is simply the binding-operator spelling of bind.
+
+A successful uncached read registers dependencies. An update clears the updated
+cell's cache, detaches old dependencies, and invalidates every dependent.
+Recomputation happens on the next read. Conditional formulas track only the
+branch taken in their most recent successful evaluation.
+
+{1 API and constraints}
+
+See {!module:Spreadsheet.Cell} for the complete API, evaluation contract, and
+limitations. Use [get] within formulas, and [run] and [set] at the boundary.
+Formulas should be pure. A cycle raises {!exception:Spreadsheet.Cell.Cycle}, and
+using [set] or [run] inside a formula raises
+{!exception:Spreadsheet.Cell.Set_during_run} or
+{!exception:Spreadsheet.Cell.Nested_run}. Concurrent use is unsupported. Observer
+references are strong, and reading a very deep graph may overflow the stack.
+
+{!modules: Spreadsheet.Cell}
+
+{1 Source and development}
+
+The {{:https://github.com/FranklinChen/spreadsheet-ocaml}repository} contains
+runnable examples, property tests of the invariant in
+{{:https://www.cl.cam.ac.uk/~nk480/ramified-frames-tldi10.pdf}Neel's paper}, and
+contributor guidance.
+
+{2 Project changes from the blog}
+
+The cell representation, caching, and transitive invalidation follow Neel's
+implementation. The adaptations are:
+
+{ul
+ {- Fix the dependency union's empty-left case to return [ys], preserving reads
+    from the second computation. This fix dates to commit [90c10c4] in 2015.}
+ {- Rename the original [>>=] bind to [let*], retaining its implementation, and
+    add [let+] as a mapping convenience built from bind and [return].}
+ {- Raise [Cycle] instead of recursing until the stack is full, and refuse [set]
+    and [run] inside a formula, which could leave a stale value in the cache.}
+ {- Invalidate with a list of cells still to visit instead of recursion, so that
+    an update cannot overflow the stack part of the way.}
+ {- Package the engine as [Spreadsheet.Cell] with an abstract [.mli] interface,
+    replacing the repository's earlier [DefaultSpreadsheet.Cell] module layout.}
+ {- Remove [reset], a helper this project added in 2026. It was absent from the
+    blog; resetting IDs could corrupt dependency tracking for live cells.}
+ {- Add automated tests, executable examples, API documentation, and modern
+    build/CI tooling.}}
+
+The
+{{:https://github.com/FranklinChen/spreadsheet-ocaml#relationship-to-neels-version}README
+ comparison} records the rationale, history, and regression coverage. Implementation
+comments mark each core change. Weak observers and concurrent evaluation have not
+been added.

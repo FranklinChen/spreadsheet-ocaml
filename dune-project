@@ -1,8 +1,10 @@
-(lang dune 3.19)
+(lang dune 3.24)
 
 (name spreadsheet)
 
 (generate_opam_files true)
+
+(using mdx 0.5)
 
 (source
  (github FranklinChen/spreadsheet-ocaml))
@@ -11,17 +13,22 @@
 
 (maintainers "Franklin Chen <franklinchen@franklinchen.com>")
 
-(license BSD-3-clause)
+(license BSD-3-Clause)
 
 (documentation https://github.com/FranklinChen/spreadsheet-ocaml)
 
 (package
  (name spreadsheet)
- (synopsis "Spreadsheet demo in OCaml")
- (description "Simulate a spreadsheet using OCaml")
+ (synopsis "A small, typed spreadsheet engine with dynamic dependency tracking")
+ (description
+  "An educational implementation of Neel Krishnaswami's dataflow spreadsheet.
+Cells cache computations, track their reads, and lazily recompute after updates.
+The library has no runtime dependencies outside the OCaml standard library.")
  (depends
-  (ocamlformat :with-dev-setup)
-  (alcotest :with-test))
-)
- 
-; See the complete stanza docs at https://dune.readthedocs.io/en/stable/reference/dune-project/index.html
+  (ocaml (>= 5.5))
+  (ocamlformat (and :with-dev-setup (= 0.30.0)))
+  (alcotest (and :with-test (>= 1.9.1)))
+  (qcheck-core (and :with-test (>= 0.91)))
+  (qcheck-alcotest (and :with-test (>= 0.91)))
+  (mdx (and :with-test (>= 2.7.0)))
+  (odoc (and :with-doc (>= 3.2.1)))))

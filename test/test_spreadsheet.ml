@@ -1,18 +1,21 @@
 open Spreadsheet.Cell
 
 (* Example of propagating changes. *)
-let test1 () =
+let test_propagation () =
   (* Example of a graph of cells. *)
   let three_cells : (int cell * int cell * int cell) exp =
     (* a = 1 *)
-    cell (return 1) >>= fun a ->
+    let* a = cell (return 1) in
     (* b = 2 *)
-    cell (return 2) >>= fun b ->
+    let* b = cell (return 2) in
     (* c = a + b *)
-    cell
-      ( get a >>= fun aValue ->
-        get b >>= fun bValue -> return (aValue + bValue) )
-    >>= fun c -> return (a, b, c)
+    let+ c =
+      cell
+        (let* a_value = get a in
+         let+ b_value = get b in
+         a_value + b_value)
+    in
+    (a, b, c)
   in
 
   let a, b, c = run three_cells in
@@ -30,7 +33,9 @@ let test1 () =
          b = 4
          So c = a + b = 4*4 + 4 = 20
        *)
-  set a (get b >>= fun bValue -> return (bValue * bValue));
+  set a
+    (let+ b_value = get b in
+     b_value * b_value);
 
   set b (return 4);
   let c20 = run (get c) in
@@ -38,18 +43,21 @@ let test1 () =
   Alcotest.(check (triple int int int)) "equal" (3, 102, 20) (c3, c102, c20)
 
 (* Example of propagating changes when cells are different types. *)
-let test2 () =
+let test_heterogeneous_cells () =
   (* Example of a graph of cells. *)
   let three_cells : (string cell * int cell * int cell) exp =
     (* a = "hello" *)
-    cell (return "hello") >>= fun a ->
+    let* a = cell (return "hello") in
     (* b = 2 *)
-    cell (return 2) >>= fun b ->
+    let* b = cell (return 2) in
     (* c = String.length a + b *)
-    cell
-      ( get a >>= fun aValue ->
-        get b >>= fun bValue -> return (String.length aValue + bValue) )
-    >>= fun c -> return (a, b, c)
+    let+ c =
+      cell
+        (let* a_value = get a in
+         let+ b_value = get b in
+         String.length a_value + b_value)
+    in
+    (a, b, c)
   in
 
   let a, b, c = run three_cells in
@@ -74,7 +82,8 @@ let () =
     [
       ( "tests",
         [
-          test_case "propagate" `Quick test1;
-          test_case "propagate when cells are different types" `Quick test2;
+          test_case "propagate" `Quick test_propagation;
+          test_case "propagate when cells are different types" `Quick
+            test_heterogeneous_cells;
         ] );
     ]

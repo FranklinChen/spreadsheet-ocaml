@@ -1,0 +1,5 @@
+; Each program runs under dune runtest, and its output must equal <name>.expected.
+
+(tests
+ (names basic conditional invoice)
+ (libraries spreadsheet))

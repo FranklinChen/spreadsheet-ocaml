@@ -1,0 +1,8 @@
+; A copy of the engine without its interface, so that these tests can look at the
+; reads and observers of a cell. Nothing is added to the public module for them.
+
+(copy_files# ../../lib/cell.ml)
+
+(tests
+ (names test_laws test_limits)
+ (libraries alcotest qcheck-core qcheck-alcotest))

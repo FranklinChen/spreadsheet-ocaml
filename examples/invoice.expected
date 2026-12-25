@@ -1,0 +1,37 @@
+First view: every formula runs once
+    computed tea total
+    computed cake total
+    computed subtotal
+    computed total
+  tea       2 x   4.50 =   9.00
+  cake      1 x   6.00 =   6.00
+  total with tax          16.50
+
+Second view: everything is cached
+  tea       2 x   4.50 =   9.00
+  cake      1 x   6.00 =   6.00
+  total with tax          16.50
+
+Three teas: the cake line is untouched
+    computed tea total
+    computed subtotal
+    computed total
+  tea       3 x   4.50 =  13.50
+  cake      1 x   6.00 =   6.00
+  total with tax          21.45
+
+Tax at 20%: only the total depends on it
+    computed total
+  tea       3 x   4.50 =  13.50
+  cake      1 x   6.00 =   6.00
+  total with tax          23.40
+
+A new row: only its own line is new
+    computed jam total
+    computed subtotal
+    computed total
+  tea       3 x   4.50 =  13.50
+  cake      1 x   6.00 =   6.00
+  jam       4 x   3.25 =  13.00
+  total with tax          39.00
+

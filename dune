@@ -1,0 +1,14 @@
+; Make documentation warnings fail the same development check locally and in CI.
+
+(env
+ (dev
+  (odoc
+   (warnings fatal))))
+
+(mdx
+ (files README.md)
+ ; The sandbox holds only what is declared, and (libraries) leaves out the
+ ; interfaces, without which the examples cannot open Spreadsheet.Cell.
+ (deps %{cmi:lib/cell} %{cmi:lib/spreadsheet})
+ (libraries spreadsheet)
+ (package spreadsheet))
